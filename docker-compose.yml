@@ -1,0 +1,31 @@
+# Run everything:   docker compose up --build        then open http://localhost:8080
+# Real YOLO model:  put weights in backend/weights/best.pt, then
+#                   INSTALL_ML=true docker compose up --build
+# NOTE: PWA/service-worker features need https or http://localhost; http://localhost:8080 is fine.
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_ML: ${INSTALL_ML:-false}
+    environment:
+      DATABASE_URL: sqlite:////data/raastaai.db
+      UPLOAD_DIR: /data/uploads
+      DEMO_MODE: ${DEMO_MODE:-true}
+      SECRET_KEY: ${SECRET_KEY:-change-me-demo-secret-key}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - raasta_data:/data
+      - ./backend/weights:/app/weights
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  raasta_data:

@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+uploads/
+weights/
+datasets/
+runs/
+*.pt
+tests/
+.pytest_cache/

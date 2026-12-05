@@ -1,0 +1,7 @@
+# Optional: real YOLO road-damage detection.
+# Install AFTER requirements.txt:  pip install -r requirements-ml.txt
+# (PyTorch is large. On Windows CPU-only is fine for inference.)
+ultralytics>=8.3.0
+opencv-python-headless>=4.9
+torch>=2.2
+torchvision>=0.17
