@@ -10,7 +10,8 @@ const links = [
   { to: "/detect", label: "AI Detection Studio" },
   { to: "/map", label: "Hazard Map" },
   { to: "/my-reports", label: "My Reports" },
-  { to: "/admin", label: "Admin Dashboard" },
+  // The admin dashboard is deliberately not linked here. Operators open the
+  // hidden path directly (see services/config.js and the README).
   { to: "/about", label: "About" },
 ];
 

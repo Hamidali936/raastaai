@@ -31,6 +31,14 @@
 ## Duplicate detection
 Same category, within `DUPLICATE_RADIUS_M` (30 m) and `DUPLICATE_WINDOW_DAYS` (30 d) → reports are linked in a group (never deleted). Each group member shows live distance and description similarity. Admins can unlink wrongly grouped reports. More independent reports in a group raise its priority.
 
+## Hidden admin area
+The admin dashboard is not included in the public navigation. It is served at
+`/admins` by default; set `VITE_ADMIN_PATH` at build time to use a private path
+for a deployment. This hides the entry point from ordinary visitors ("security
+by obscurity") but is not the security boundary: every admin API route checks
+the user's role from the database, so guessing the URL still requires valid
+administrator credentials.
+
 ## Detection modes
 * **model**: weights at `WEIGHTS_PATH` + `ultralytics` installed → real predictions, stored in `detections`.
 * **demo**: no weights and `DEMO_MODE=true` → Detection Studio shows illustrative boxes stamped "DEMO MODE", with **no confidence value**. For real citizen reports in demo mode nothing is invented: `ai_status = skipped_demo_mode`.

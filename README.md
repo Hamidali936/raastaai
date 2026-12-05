@@ -45,6 +45,8 @@ Open http://localhost:5173. (Or run `start-dev.ps1` from the project root after 
 | Administrator | `admin@raastaai.demo` | `Admin@12345` |
 | Citizen | `citizen@raastaai.demo` | `Citizen@12345` |
 
+**Admin dashboard is hidden by design.** It is **not linked in the public navigation**. Open it directly at `http://localhost:5173/admins` (preview: `http://localhost:4173/admins`) and sign in with the administrator account above. For a real deployment, set `VITE_ADMIN_PATH` before building to a private path (see `frontend/.env.example`), e.g. `VITE_ADMIN_PATH=/road-ops-7f3a`. Hiding the URL is defence-in-depth only - the API still enforces the admin role on every protected route.
+
 ## Testing the offline mode
 The service worker is only registered in a production build:
 ```powershell
@@ -71,7 +73,7 @@ INSTALL_ML=true docker compose up --build   # with PyTorch/Ultralytics (needs we
 (Docker files were not built in the authoring sandbox - report any issue you hit.)
 
 ## Configuration
-All settings are environment variables - see `backend/.env.example`: paths, upload limit, `SECRET_KEY`, confidence threshold, duplicate radius/window, and the five priority weights (auto-normalised).
+All settings are environment variables - see `backend/.env.example`: paths, upload limit, `SECRET_KEY`, confidence threshold, duplicate radius/window, and the five priority weights (auto-normalised). Frontend build settings live in `frontend/.env.example`; `VITE_ADMIN_PATH` changes the hidden admin dashboard path (default `/admins`).
 
 ## API summary
 | Method & path | Purpose | Access |
@@ -94,6 +96,7 @@ backend/app/        main.py config.py database.py models/ schemas/ routes/ servi
 backend/scripts/    train_yolo.py convert_rdd2022_to_yolo.py generate_test_images.py rdd2022.yaml
 backend/tests/      26 pytest tests
 frontend/src/       pages/ components/ offline/ hooks/ services/ context/
+frontend/.env.example  VITE_ADMIN_PATH (hidden admin route, default /admins)
 frontend/public/    manifest.json service-worker.js icons/
 e2e/                Playwright offline-flow test
 docs/               ARCHITECTURE TESTING TRAINING PRESENTATION GITHUB

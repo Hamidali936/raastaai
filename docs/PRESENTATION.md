@@ -24,7 +24,7 @@ Prep: backend + `npm run build && npm run preview` running; open http://localhos
 | 1:10 | Reload → My Reports | "Even after a reload it is still there." |
 | 1:20 | Turn network back on | "Connection returns - it syncs by itself, and a stable ID means retries can't create duplicates." Show "Synchronized". |
 | 1:40 | Hazard Map | "Markers: colour = priority, shape = damage type. Sample data is labelled." Click one. |
-| 2:00 | Admin login (use "Fill demo credentials") | "Demo login - not production security." Show cards and charts. |
+| 2:00 | Open `/admins` directly, then Admin login (use "Fill demo credentials") | "The admin area is intentionally not in the public menu; you reach it by its own path. Demo login - not production security." Show cards and charts. |
 | 2:20 | Open an incident → "Why this priority?" → Verify → Assign → Resolve | "Every score is explainable; every action is logged." |
 | 2:45 | Close | "Offline-first, low-cost, honest AI. Technology for safer roads, built for real-world constraints." |
 

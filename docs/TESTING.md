@@ -34,9 +34,10 @@ It loads the PWA, goes **offline**, submits a report ("Saved Offline – Waiting
 | 10 | No duplicate on retry | click "Sync now" again / reload | still one incident in admin table |
 | 11 | Priority correct | `/docs` → POST /api/priority/score with 90/80/70/60/100 | `score: 81.5`, `Critical` |
 | 12 | Map markers | Hazard Map | coloured markers; click shows details; filters work |
-| 13 | Admin actions | Admin → View → Verify / Reject (reason) / Assign / Resolve | status pills change; History lists each change |
+| 13 | Admin actions | open the hidden `/admins` path → log in → View → Verify / Reject (reason) / Assign / Resolve | status pills change; History lists each change |
 | 14 | Dashboard matches DB | compare cards with the incidents table total | numbers agree |
 | 15 | Citizen cannot use admin API | login as `citizen@raastaai.demo` / `Citizen@12345` in `/docs` → GET /api/reports | 403 |
+| 16 | Admin area hidden | public header on any page | no "Admin Dashboard" link; `/admin` shows the normal site, `/admins` is the dashboard |
 
 ## What has and has not been verified
 Verified by automated runs while building: backend tests, production frontend build, and the offline browser flow in headless Chromium. **Not verified here:** Docker builds, Windows PowerShell scripts, real YOLO inference (needs your trained weights), Background Sync on a real phone, OSM tile loading (the build sandbox had no internet).

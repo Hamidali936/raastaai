@@ -18,6 +18,8 @@ from playwright.sync_api import expect, sync_playwright
 
 WEB = os.environ.get("WEB_URL", "http://127.0.0.1:4173")
 API = os.environ.get("API_URL", "http://127.0.0.1:8000")
+# The admin dashboard is hidden from navigation; its path is configurable.
+ADMIN_PATH = os.environ.get("ADMIN_PATH", "/admins")
 IMG = str(Path(__file__).resolve().parents[1] / "sample_data" / "synthetic_test_1.jpg")
 LANDMARK = f"E2E landmark {int(time.time())}"
 
@@ -80,7 +82,7 @@ with sync_playwright() as p:
     assert count_matching() == 1
 
     print("6. Admin login and dashboard")
-    page.goto(f"{WEB}/admin")
+    page.goto(f"{WEB}{ADMIN_PATH}")
     page.get_by_role("button", name="Fill demo credentials").click()
     page.get_by_role("button", name="Sign in").click()
     expect(page.get_by_role("heading", name="Admin Dashboard")).to_be_visible(timeout=10000)
