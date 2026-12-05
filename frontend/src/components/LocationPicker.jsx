@@ -18,14 +18,16 @@ export default function LocationPicker({ lat, lon, onPick }) {
   const valid = Number.isFinite(lat) && Number.isFinite(lon);
   const position = valid ? [lat, lon] : null;
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-300">
+    <div className="overflow-hidden rounded-xl border border-line">
       <MapContainer center={position || [30.3753, 69.3451]} zoom={position ? 15 : 5} style={{ height: 260 }} scrollWheelZoom={false}>
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <ClickHandler onPick={onPick} />
         <Recenter position={position} />
         {position && <Marker position={position} icon={pickIcon} />}
       </MapContainer>
-      <p className="bg-slate-50 px-3 py-1.5 text-xs text-slate-500">Tap the map to set the exact location. Needs internet for map tiles; you can type coordinates or a landmark instead.</p>
+      <p className="border-t border-line bg-surface-muted px-3 py-2 text-xs leading-5 text-muted">
+        Tap the map to set the exact location. Map tiles need internet — you can type coordinates or a landmark instead.
+      </p>
     </div>
   );
 }

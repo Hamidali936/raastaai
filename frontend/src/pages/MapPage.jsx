@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
-import { Loader2 } from "lucide-react";
+import { Loader2, MapPin, SlidersHorizontal } from "lucide-react";
 import { PriorityBadge, SampleTag, StatusPill } from "../components/Badges";
 import { getHazards } from "../services/api";
 import { CATEGORIES, PRIORITY_COLORS, fmtDate } from "../services/constants";
@@ -34,57 +34,121 @@ export default function MapPage() {
   const hasSample = useMemo(() => items.some((i) => i.is_demo), [items]);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-navy-900">Hazard Map</h1>
-        <p className="mt-1 text-sm text-slate-600">Reported road hazards on OpenStreetMap. Marker colour shows priority (green = resolved); marker shape and letters show the damage category.</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Live picture</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Hazard map</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+            Reported hazards on OpenStreetMap. Marker colour shows priority (green = resolved); shape and letter show the damage category.
+          </p>
+        </div>
       </div>
 
-      <div className="card flex flex-wrap items-end gap-3">
-        <div><label className="label" htmlFor="f-cat">Category</label>
-          <select id="f-cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">All categories</option>{CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
-          </select></div>
-        <div><label className="label" htmlFor="f-lvl">Priority</label>
-          <select id="f-lvl" className="input" value={level} onChange={(e) => setLevel(e.target.value)}>
-            <option value="">All priorities</option>{["Critical", "High", "Medium", "Low"].map((l) => <option key={l}>{l}</option>)}
-          </select></div>
-        <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={hideResolved} onChange={(e) => setHideResolved(e.target.checked)} /> Hide resolved</label>
-        <div className="ml-auto flex items-center gap-2 pb-2 text-sm text-slate-600">{loading && <Loader2 className="animate-spin" size={14} />}{items.length} hazard{items.length === 1 ? "" : "s"}</div>
+      <div className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
+            <SlidersHorizontal size={15} className="text-muted" aria-hidden /> Filters
+          </div>
+          <div className="min-w-[10rem] flex-1 sm:flex-none">
+            <label className="label" htmlFor="f-cat">Category</label>
+            <select id="f-cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">All categories</option>
+              {CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+            </select>
+          </div>
+          <div className="min-w-[9rem] flex-1 sm:flex-none">
+            <label className="label" htmlFor="f-lvl">Priority</label>
+            <select id="f-lvl" className="input" value={level} onChange={(e) => setLevel(e.target.value)}>
+              <option value="">All priorities</option>
+              {["Critical", "High", "Medium", "Low"].map((l) => <option key={l}>{l}</option>)}
+            </select>
+          </div>
+          <label className="flex min-h-10 items-center gap-2 pb-0.5 text-sm text-ink-soft">
+            <input type="checkbox" className="size-4 accent-brand-600" checked={hideResolved} onChange={(e) => setHideResolved(e.target.checked)} />
+            Hide resolved
+          </label>
+          <div className="ml-auto flex items-center gap-2 pb-2.5 text-sm text-muted">
+            {loading && <Loader2 className="animate-spin" size={14} aria-hidden />}
+            {items.length} hazard{items.length === 1 ? "" : "s"}
+          </div>
+        </div>
       </div>
 
-      {error && <p className="rounded-lg bg-orange-50 p-3 text-sm text-orange-900" role="alert">{error}</p>}
-      {hasSample && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Some markers are <strong>sample data</strong> at invented demo locations, labelled “Sample data”. They are not real reports.</p>}
+      {error && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">{error}</p>}
+      {hasSample && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          Some markers are <strong>sample data</strong> at invented demo locations, labelled “Sample data”. They are not real reports.
+        </p>
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="overflow-hidden rounded-xl border border-slate-200 lg:col-span-2">
-          <MapContainer center={[30.3753, 69.3451]} zoom={5} style={{ height: 480 }}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <MapContainer center={[30.3753, 69.3451]} zoom={5} style={{ height: 520 }} className="z-0">
             <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
             <FitBounds items={items} />
             {items.map((i) => (
-              <Marker key={i.id} position={[i.latitude, i.longitude]}
+              <Marker
+                key={i.id}
+                position={[i.latitude, i.longitude]}
                 icon={hazardIcon(i.damage_category, i.priority_level, i.maintenance_status === "resolved", selected?.id === i.id)}
-                eventHandlers={{ click: () => setSelected(i) }} />
+                eventHandlers={{ click: () => setSelected(i) }}
+              />
             ))}
           </MapContainer>
-          <div className="flex flex-wrap gap-3 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            {Object.entries(PRIORITY_COLORS).map(([k, c]) => <span key={k} className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-full" style={{ background: c }} />{k}</span>)}
-            <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-full bg-resolved" />Resolved</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line bg-surface px-3 py-2.5 text-xs text-muted">
+            {Object.entries(PRIORITY_COLORS).map(([k, c]) => (
+              <span key={k} className="flex items-center gap-1.5">
+                <i className="inline-block size-3 rounded-full" style={{ background: c }} aria-hidden /> {k}
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5">
+              <i className="inline-block size-3 rounded-full bg-resolved" aria-hidden /> Resolved
+            </span>
           </div>
         </div>
 
-        <aside className="card" aria-live="polite">
-          {!selected ? <p className="text-sm text-slate-500">Select a marker to see incident details.</p> : (
+        <aside className="self-start rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24" aria-live="polite">
+          {!selected ? (
+            <div className="text-center">
+              <span className="mx-auto grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <MapPin size={20} aria-hidden />
+              </span>
+              <h2 className="mt-3 text-sm font-semibold text-ink">Select a marker</h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted">
+                Tap any marker to read the incident details, priority score and review status.
+              </p>
+            </div>
+          ) : (
             <div className="space-y-3 text-sm">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-lg font-bold text-navy-900">{selected.category_label}</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-ink">{selected.category_label}</h2>
                 {selected.is_demo && <SampleTag />}
               </div>
-              <div className="flex flex-wrap gap-2"><PriorityBadge level={selected.priority_level} score={selected.priority_score} /><StatusPill verification={selected.verification_status} maintenance={selected.maintenance_status} /></div>
-              <p><span className="font-medium">Location:</span> {selected.landmark || `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`}</p>
-              {selected.description && <p className="text-slate-600">{selected.description}</p>}
-              <p className="text-xs text-slate-500">Incident #{selected.id} · Reported {fmtDate(selected.created_at)}</p>
-              <p className="text-xs text-slate-500">Verification: {selected.verification_status}. Unverified reports have not been reviewed by an administrator.</p>
+              <div className="flex flex-wrap gap-2">
+                <PriorityBadge level={selected.priority_level} score={selected.priority_score} />
+                <StatusPill verification={selected.verification_status} maintenance={selected.maintenance_status} />
+              </div>
+              <dl className="space-y-2 border-t border-line pt-3">
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">Location</dt>
+                  <dd className="mt-0.5 text-ink-soft">
+                    {selected.landmark || `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`}
+                  </dd>
+                </div>
+                {selected.description && (
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-wide text-muted">Description</dt>
+                    <dd className="mt-0.5 leading-6 text-ink-soft">{selected.description}</dd>
+                  </div>
+                )}
+              </dl>
+              <p className="border-t border-line pt-3 text-xs leading-5 text-muted">
+                Incident #{selected.id} · Reported {fmtDate(selected.created_at)}
+              </p>
+              <p className="text-xs leading-5 text-muted">
+                Verification: {selected.verification_status}. Unverified reports have not been reviewed by an administrator.
+              </p>
             </div>
           )}
         </aside>

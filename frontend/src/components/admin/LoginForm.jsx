@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2, Lock, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { errorMessage } from "../../services/api";
 
@@ -24,19 +24,43 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <form onSubmit={submit} className="card space-y-4">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-navy-900"><Lock size={20} /> Administrator login</h1>
-        <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" autoComplete="username" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-        <div><label className="label" htmlFor="pw">Password</label><input id="pw" type="password" autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
-        {error && <p className="text-sm text-critical" role="alert">{error}</p>}
-        <button className="btn-primary w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" size={16} />} Sign in</button>
-        <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-          <p className="font-semibold">Hackathon demo credentials (demo only, not production security)</p>
-          <p className="mt-1">Email: <code>admin@raastaai.demo</code><br />Password: <code>Admin@12345</code></p>
-          <button type="button" className="mt-2 font-semibold underline" onClick={() => { setEmail("admin@raastaai.demo"); setPassword("Admin@12345"); }}>Fill demo credentials</button>
+    <div className="mx-auto max-w-md py-4">
+      <div className="text-center">
+        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-600 text-white">
+          <Lock size={22} aria-hidden />
+        </span>
+        <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">Administrator sign in</h1>
+        <p className="mt-1 text-sm text-muted">This area is for road-authority operators.</p>
+      </div>
+
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <div>
+          <label className="label" htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="username" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
+        <div>
+          <label className="label" htmlFor="pw">Password</label>
+          <input id="pw" type="password" autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <button className="btn-primary h-11 min-h-11 w-full" disabled={busy}>
+          {busy && <Loader2 className="animate-spin" size={16} aria-hidden />} Sign in
+        </button>
       </form>
+
+      <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
+        <p className="flex items-center gap-1.5 font-semibold"><ShieldCheck size={13} aria-hidden /> Hackathon demo credentials</p>
+        <p className="mt-1">Demo only — not production security.</p>
+        <p className="mt-1.5">Email: <code className="rounded bg-amber-100 px-1 py-0.5">admin@raastaai.demo</code></p>
+        <p>Password: <code className="rounded bg-amber-100 px-1 py-0.5">Admin@12345</code></p>
+        <button
+          type="button"
+          className="mt-2 font-semibold underline underline-offset-2"
+          onClick={() => { setEmail("admin@raastaai.demo"); setPassword("Admin@12345"); }}
+        >
+          Fill demo credentials
+        </button>
+      </div>
     </div>
   );
 }

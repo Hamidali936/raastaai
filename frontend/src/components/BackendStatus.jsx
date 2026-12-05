@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { getHealth } from "../services/api";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 
+const MODE_LABEL = {
+  model: "trained model",
+  demo: "demo mode",
+  unavailable: "AI unavailable",
+};
+
 export default function BackendStatus() {
   const [state, setState] = useState({ loading: true, data: null, error: false });
   const online = useOnlineStatus();
@@ -14,13 +20,37 @@ export default function BackendStatus() {
       .catch(() => setState({ loading: false, data: null, error: true }));
   }, [online]);
 
-  if (!online) return <span className="rounded-full bg-warn px-3 py-1 text-xs font-medium text-white">Offline</span>;
-  if (state.loading) return <span className="text-xs text-slate-300">Checking server…</span>;
+  if (!online)
+    return (
+      <span className="badge bg-amber-50 text-amber-800" title="This device has no internet connection">
+        <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+        Offline
+      </span>
+    );
+
+  if (state.loading)
+    return (
+      <span className="badge bg-slate-100 text-muted">
+        <span className="size-1.5 animate-pulse rounded-full bg-slate-400" aria-hidden />
+        Checking server
+      </span>
+    );
+
   if (state.error)
-    return <span className="rounded-full bg-critical/90 px-3 py-1 text-xs font-medium text-white">Server unreachable</span>;
+    return (
+      <span className="badge bg-red-50 text-red-700" title="The API did not respond">
+        <span className="size-1.5 rounded-full bg-red-500" aria-hidden />
+        Server unreachable
+      </span>
+    );
+
   return (
-    <span className="rounded-full bg-teal-500 px-3 py-1 text-xs font-medium text-white">
-      Server online · AI: {state.data.detection_mode === "model" ? "trained model" : state.data.detection_mode === "demo" ? "demo mode" : "unavailable"}
+    <span
+      className="badge bg-brand-50 text-brand-800"
+      title={`Server online · Detection: ${MODE_LABEL[state.data.detection_mode] || "unknown"}`}
+    >
+      <span className="size-1.5 rounded-full bg-brand-600" aria-hidden />
+      Online · AI {MODE_LABEL[state.data.detection_mode] || "unknown"}
     </span>
   );
 }

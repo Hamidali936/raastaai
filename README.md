@@ -98,10 +98,19 @@ backend/tests/      26 pytest tests
 frontend/src/       pages/ components/ offline/ hooks/ services/ context/
 frontend/.env.example  VITE_ADMIN_PATH (hidden admin route, default /admins)
 frontend/public/    manifest.json service-worker.js icons/
+DESIGN.md           UI decisions: face, accent, layout, screens, flows
 e2e/                Playwright offline-flow test
 docs/               ARCHITECTURE TESTING TRAINING PRESENTATION GITHUB
 ```
 Development phases map to code: 1 setup · 2 DB/API (`models`, `routes/reports.py`) · 3 detection (`services/detection_service.py`) · 4 priority + duplicates · 5 UI (`pages/`) · 6 map (`MapPage.jsx`) · 7 PWA/offline (`offline/`, `service-worker.js`) · 8 admin (`AdminPage.jsx`, `routes/analytics.py`) · 9 tests + Docker · 10 docs.
+
+## Interface
+
+The UI is a flat, light civic tool built with Tailwind: white cards on a grey canvas, hairline borders, one teal accent, and the Inter typeface. Design tokens live in `frontend/tailwind.config.js` and `frontend/src/index.css`; the reasoning and screen inventory are in [`DESIGN.md`](DESIGN.md).
+
+- Mobile-first at 375px, keyboard-visible focus rings, reduced reliance on colour alone for status.
+- Primary citizen flow: `/report` (photo → category → location → submit) with an offline result banner.
+- Hidden operator area at `VITE_ADMIN_PATH` (default `/admins`) with stat cards, charts and an incident drawer.
 
 ## Known limitations
 SQLite single-node storage; demo auth without rate limiting; heuristic pedestrian/road factors; Background Sync only in Chromium browsers (others use retry-on-reconnect); map tiles need internet; uploaded images are served by unguessable URL, not per-user auth; analysis runs after sync, not on the phone.
