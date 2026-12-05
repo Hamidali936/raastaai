@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Loader2, X } from "lucide-react";
 import { PriorityBadge, SampleTag, StatusPill } from "../Badges";
+import { EASE } from "../motion";
 import { errorMessage, getLogs, getReport, unlinkDuplicate, updateReport } from "../../services/api";
 import { AI_STATUS_LABELS, MAINTENANCE_LABELS, fmtDate } from "../../services/constants";
 
@@ -74,14 +76,22 @@ export default function IncidentDrawer({ id, onClose, onChanged }) {
   const num = (v) => (v === "" ? null : Number(v));
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
       className="fixed inset-0 z-[1000] flex justify-end bg-slate-900/40 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label={`Incident ${id} details`}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-line bg-surface shadow-drawer">
+      <motion.div
+        initial={{ x: 56, opacity: 0.6 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
+        className="flex h-full w-full max-w-xl flex-col border-l border-line bg-surface shadow-drawer"
+      >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Incident detail</p>
@@ -165,7 +175,12 @@ export default function IncidentDrawer({ id, onClose, onChanged }) {
                           <b className="tabular-nums">{c.points} pts</b>
                         </div>
                         <div className="mt-1 h-1.5 rounded-full bg-slate-100">
-                          <div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${Math.min(100, c.value)}%` }} />
+                          <motion.div
+                            className="h-1.5 rounded-full bg-brand-500"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.min(100, c.value)}%` }}
+                            transition={{ duration: 0.7, ease: EASE }}
+                          />
                         </div>
                         <p className="mt-0.5 text-[11px] leading-5 text-muted">{c.explanation}</p>
                       </li>
@@ -277,7 +292,7 @@ export default function IncidentDrawer({ id, onClose, onChanged }) {
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

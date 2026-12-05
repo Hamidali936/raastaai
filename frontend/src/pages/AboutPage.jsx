@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BrainCircuit,
@@ -17,6 +18,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import { EASE, Reveal } from "../components/motion";
 
 const pillars = [
   { icon: Users, label: "Citizen reporting" },
@@ -27,7 +29,14 @@ const pillars = [
 
 function Section({ id, icon: Icon, title, children }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <motion.section
+      id={id}
+      className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: EASE }}
+    >
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
           <Icon size={18} aria-hidden />
@@ -35,14 +44,14 @@ function Section({ id, icon: Icon, title, children }) {
         <h2 className="text-base font-semibold tracking-tight text-ink sm:text-lg">{title}</h2>
       </div>
       <div className="mt-3 space-y-3 text-sm leading-7 text-ink-soft">{children}</div>
-    </section>
+    </motion.section>
   );
 }
 
 export default function AboutPage() {
   return (
     <div className="space-y-6">
-      <header className="overflow-hidden rounded-3xl border border-line bg-surface">
+      <Reveal as="header" className="overflow-hidden rounded-3xl border border-line bg-surface">
         <div className="grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
@@ -70,8 +79,8 @@ export default function AboutPage() {
 
           <ul className="grid grid-cols-2 gap-2">
             {pillars.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-muted px-3 py-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface text-brand-700 ring-1 ring-line">
+              <li key={label} className="group flex items-center gap-2.5 rounded-xl border border-line bg-surface-muted px-3 py-3 transition-colors duration-200 hover:border-brand-200 hover:bg-surface">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface text-brand-700 ring-1 ring-line transition-transform duration-200 group-hover:scale-110">
                   <Icon size={16} aria-hidden />
                 </span>
                 <span className="text-xs font-medium leading-tight text-ink-soft">{label}</span>
@@ -79,7 +88,7 @@ export default function AboutPage() {
             ))}
           </ul>
         </div>
-      </header>
+      </Reveal>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="space-y-4">
@@ -152,7 +161,7 @@ export default function AboutPage() {
           </Section>
         </div>
 
-        <aside className="self-start lg:sticky lg:top-24">
+        <Reveal as="aside" className="self-start lg:sticky lg:top-24">
           <div className="rounded-2xl border border-line bg-surface p-5">
             <h2 className="text-sm font-semibold text-ink">At a glance</h2>
             <dl className="mt-3 space-y-3 text-sm">
@@ -194,10 +203,10 @@ export default function AboutPage() {
               </li>
             </ul>
           </div>
-        </aside>
+        </Reveal>
       </div>
 
-      <section className="rounded-3xl border border-brand-100 bg-brand-50 p-6 sm:p-8">
+      <Reveal className="rounded-3xl border border-brand-100 bg-brand-50 p-6 sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-brand-900">See a hazard on your route?</h2>
@@ -208,7 +217,7 @@ export default function AboutPage() {
             <Link to="/detect" className="btn-outline h-10 min-h-10 border-brand-200 bg-white px-4"><ScanSearch size={15} aria-hidden /> Try AI detection</Link>
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

@@ -109,6 +109,8 @@ Development phases map to code: 1 setup · 2 DB/API (`models`, `routes/reports.p
 The UI is a flat, light civic tool built with Tailwind: white cards on a grey canvas, hairline borders, one teal accent, and the Inter typeface. Design tokens live in `frontend/tailwind.config.js` and `frontend/src/index.css`; the reasoning and screen inventory are in [`DESIGN.md`](DESIGN.md).
 
 - Mobile-first at 375px, keyboard-visible focus rings, reduced reliance on colour alone for status.
+- Motion is handled by `framer-motion` through shared helpers (`src/components/motion.jsx`): one easing curve, scroll reveals, staggered grids, and count-up stats; `prefers-reduced-motion` is respected.
+- Icons come from `lucide-react` for one consistent stroke language.
 - Primary citizen flow: `/report` (photo → category → location → submit) with an offline result banner.
 - Hidden operator area at `VITE_ADMIN_PATH` (default `/admins`) with stat cards, charts and an incident drawer.
 

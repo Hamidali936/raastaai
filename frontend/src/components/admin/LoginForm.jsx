@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Loader2, Lock, ShieldCheck } from "lucide-react";
+import { EASE } from "../motion";
 import { useAuth } from "../../context/AuthContext";
 import { errorMessage } from "../../services/api";
 
@@ -24,11 +26,21 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-4">
+    <motion.div
+      className="mx-auto max-w-md py-4"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: EASE }}
+    >
       <div className="text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-600 text-white">
+        <motion.span
+          className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-600 text-white"
+          initial={{ scale: 0.9, rotate: -6 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
+        >
           <Lock size={22} aria-hidden />
-        </span>
+        </motion.span>
         <h1 className="mt-4 text-xl font-semibold tracking-tight text-ink">Administrator sign in</h1>
         <p className="mt-1 text-sm text-muted">This area is for road-authority operators.</p>
       </div>
@@ -61,6 +73,6 @@ export default function LoginForm() {
           Fill demo credentials
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }

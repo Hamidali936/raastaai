@@ -18,6 +18,15 @@ The evon:ui-ux skill reads this file before building. Edit it by hand; if it dis
 - Corners: one scale (`rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl` for hero)
 - Page rhythm: shell `max-w-6xl`, content cards `rounded-2xl border border-line bg-surface`
 
+## Motion & iconography
+- Library: `framer-motion` (shared helpers in `frontend/src/components/motion.jsx`).
+- One easing curve (`EASE = [0.22, 1, 0.36, 1]`); one stagger rhythm (70 ms); no bouncing or long choreography.
+- Scroll reveals (`<Reveal>`) fade + rise once per section; grids use `<Stagger>` / `<StaggerItem>`.
+- Page changes fade/slide in the outlet; the mobile menu and result panels animate height/opacity.
+- Numbers on dashboards use `<CountUp>`; priority bars animate width on reveal.
+- `MotionConfig reducedMotion="user"` plus a CSS `prefers-reduced-motion` fallback disable transform motion.
+- Icons: `lucide-react` only, 1.5–2 px strokes, sized 13–22 px; icons support labels, never replace them.
+
 ## User instructions
 - Admin dashboard stays off the public nav; open the configured `VITE_ADMIN_PATH` (default `/admins`)
 - Keep the project flat and light; no dark mode

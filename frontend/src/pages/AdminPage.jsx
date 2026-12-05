@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Clock, Eye, FileText, Loader2, LogOut, Search, ShieldCheck } from "lucide-react";
 import Charts from "../components/admin/Charts";
 import IncidentDrawer from "../components/admin/IncidentDrawer";
 import LoginForm from "../components/admin/LoginForm";
 import { PriorityBadge, SampleTag, StatusPill } from "../components/Badges";
+import { CountUp, EASE, Reveal, Stagger, StaggerItem } from "../components/motion";
 import { useAuth } from "../context/AuthContext";
 import { errorMessage, getAnalytics, listReports, updateReport } from "../services/api";
 import { CATEGORIES, fmtDate } from "../services/constants";
@@ -68,14 +70,14 @@ function Dashboard({ user, logout }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <Reveal className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="eyebrow">Operator area</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Admin dashboard</h1>
           <p className="mt-1 text-sm text-muted">Signed in as {user.name}</p>
         </div>
         <button className="btn-outline" onClick={logout}><LogOut size={16} aria-hidden /> Sign out</button>
-      </div>
+      </Reveal>
 
       {error && <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
       {stats?.includes_sample_data && (
@@ -86,22 +88,22 @@ function Dashboard({ user, logout }) {
       )}
 
       {s && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-5" amount={0.25}>
           {STATS.map(({ key, label, tone, icon: Icon }) => (
-            <div key={key} className="rounded-2xl border border-line bg-surface p-4">
+            <StaggerItem key={key} className="group rounded-2xl border border-line bg-surface p-4 transition-colors duration-200 hover:border-brand-200">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-                <Icon size={15} className={tone} aria-hidden />
+                <Icon size={15} className={`${tone} transition-transform duration-200 group-hover:scale-110`} aria-hidden />
               </div>
-              <p className={`mt-2 text-3xl font-semibold tabular-nums ${tone}`}>{s[key]}</p>
-            </div>
+              <p className={`mt-2 text-3xl font-semibold tabular-nums ${tone}`}><CountUp value={s[key]} /></p>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       )}
 
-      {stats && <Charts data={stats} />}
+      {stats && <Reveal><Charts data={stats} /></Reveal>}
 
-      <section className="rounded-2xl border border-line bg-surface">
+      <Reveal as="section" className="rounded-2xl border border-line bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 className="text-sm font-semibold text-ink">Incidents</h2>
           <div className="flex items-center gap-2 text-sm text-muted">
@@ -149,8 +151,14 @@ function Dashboard({ user, logout }) {
               </tr>
             </thead>
             <tbody>
-              {list.items.map((i) => (
-                <tr key={i.id} className="border-t border-line transition-colors hover:bg-surface-muted/60">
+              {list.items.map((i, idx) => (
+                <motion.tr
+                  key={i.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: Math.min(idx, 8) * 0.03, ease: EASE }}
+                  className="border-t border-line transition-colors hover:bg-surface-muted/60"
+                >
                   <td className="px-4 py-2.5 font-mono text-xs">
                     #{i.id}
                     {i.group_size > 1 && (
@@ -174,7 +182,7 @@ function Dashboard({ user, logout }) {
                       )}
                     </div>
                   </td>
-                </tr>
+                </motion.tr>
               ))}
               {!list.items.length && !loading && (
                 <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted">No incidents match these filters.</td></tr>
@@ -191,7 +199,7 @@ function Dashboard({ user, logout }) {
             <button className="btn-outline h-8 min-h-8 px-3 text-xs" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {selected && <IncidentDrawer id={selected} onClose={() => setSelected(null)} onChanged={load} />}
     </div>

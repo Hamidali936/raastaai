@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
   CloudOff,
@@ -11,6 +12,7 @@ import {
   ShieldAlert,
   Trash2,
 } from "lucide-react";
+import { EASE, Reveal } from "../components/motion";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import { compressImage, formatBytes } from "../offline/image";
 import { getLocalReport, saveReport, syncAll } from "../offline/queue";
@@ -137,8 +139,22 @@ export default function ReportPage() {
         </div>
       </div>
 
-      {result && <ResultCard result={result} onReset={() => setResult(null)} />}
+      <AnimatePresence initial={false}>
+        {result && (
+          <motion.div
+            key="result"
+            initial={{ opacity: 0, y: -8, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: "auto" }}
+            exit={{ opacity: 0, y: -8, height: 0 }}
+            transition={{ duration: 0.32, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <ResultCard result={result} onReset={() => setResult(null)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
+      <Reveal>
       <form onSubmit={submit} className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface" noValidate>
         {/* 1 — photo */}
         <Section step="1" title="Photograph the damage" hint="A clear, close-up photo helps the AI and reviewers.">
@@ -147,7 +163,14 @@ export default function ReportPage() {
             className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-surface-muted px-4 py-8 text-center transition-colors hover:border-brand-500 hover:bg-brand-50/40 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/15"
           >
             {preview ? (
-              <img src={preview} alt="Selected road damage preview" className="max-h-72 w-auto rounded-lg object-contain" />
+              <motion.img
+                src={preview}
+                alt="Selected road damage preview"
+                className="max-h-72 w-auto rounded-lg object-contain"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, ease: EASE }}
+              />
             ) : (
               <>
                 <span className="grid size-11 place-items-center rounded-full bg-surface text-muted ring-1 ring-line">
@@ -237,11 +260,22 @@ export default function ReportPage() {
             </button>
           </div>
           {gpsMsg && <p className="text-xs text-ink-soft" role="status">{gpsMsg}</p>}
-          {showMap && (
-            <Suspense fallback={<p className="text-xs text-muted">Loading map…</p>}>
-              <LocationPicker lat={lat} lon={lon} onPick={(a, b) => setForm((f) => ({ ...f, latitude: a.toFixed(6), longitude: b.toFixed(6) }))} />
-            </Suspense>
-          )}
+          <AnimatePresence initial={false}>
+            {showMap && (
+              <motion.div
+                key="map"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="overflow-hidden"
+              >
+                <Suspense fallback={<p className="py-2 text-xs text-muted">Loading map…</p>}>
+                  <LocationPicker lat={lat} lon={lon} onPick={(a, b) => setForm((f) => ({ ...f, latitude: a.toFixed(6), longitude: b.toFixed(6) }))} />
+                </Suspense>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="lat">Latitude</label>
@@ -278,6 +312,7 @@ export default function ReportPage() {
           </p>
         </div>
       </form>
+      </Reveal>
     </div>
   );
 }

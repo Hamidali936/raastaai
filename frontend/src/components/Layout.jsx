@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useOutlet } from "react-router-dom";
 import { Menu, X, Route, ArrowRight, Github } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import BackendStatus from "./BackendStatus";
 import OfflineBanner from "./OfflineBanner";
+import { EASE } from "./motion";
 
 const links = [
   { to: "/", label: "Home" },
@@ -16,15 +18,19 @@ const links = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+  `relative inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
     isActive
       ? "bg-brand-50 text-brand-800"
       : "text-muted hover:bg-surface-muted hover:text-ink"
   }`;
 
+const footerLink =
+  "inline-flex items-center text-muted transition-[color,transform] duration-150 hover:translate-x-0.5 hover:text-ink";
+
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const outlet = useOutlet();
 
   // Close the mobile panel whenever the route changes.
   useEffect(() => setOpen(false), [pathname]);
@@ -35,11 +41,18 @@ export default function Layout() {
 
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <NavLink to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label="RaastaAI home">
-            <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-white">
+          <NavLink to="/" className="group flex shrink-0 items-center gap-2.5 rounded-lg" aria-label="RaastaAI home">
+            <motion.span
+              className="grid size-9 place-items-center rounded-xl bg-brand-600 text-white"
+              whileHover={{ rotate: -8, scale: 1.06 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+            >
               <Route size={20} aria-hidden />
+            </motion.span>
+            <span className="text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-brand-800">
+              RaastaAI
             </span>
-            <span className="text-lg font-semibold tracking-tight text-ink">RaastaAI</span>
           </NavLink>
 
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
@@ -54,9 +67,9 @@ export default function Layout() {
             <div className="hidden xl:block">
               <BackendStatus />
             </div>
-            <NavLink to="/report" className="btn-primary hidden h-9 min-h-9 px-3.5 sm:inline-flex">
+            <NavLink to="/report" className="btn-primary group hidden h-9 min-h-9 px-3.5 sm:inline-flex">
               Report damage
-              <ArrowRight size={15} aria-hidden />
+              <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
             </NavLink>
             <button
               type="button"
@@ -65,43 +78,70 @@ export default function Layout() {
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
             >
-              {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={open ? "close" : "open"}
+                  initial={{ rotate: -90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: 90, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="grid place-items-center"
+                >
+                  {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+                </motion.span>
+              </AnimatePresence>
             </button>
           </div>
         </div>
 
-        {open && (
-          <div className="border-t border-line bg-surface lg:hidden">
-            <nav className="mx-auto max-w-6xl space-y-1 px-4 py-3 sm:px-6" aria-label="Mobile navigation">
-              {links.map((l) => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.to === "/"}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                      isActive ? "bg-brand-50 text-brand-800" : "text-ink-soft hover:bg-surface-muted"
-                    }`
-                  }
-                >
-                  {l.label}
-                  <ArrowRight size={15} className="text-muted" aria-hidden />
-                </NavLink>
-              ))}
-              <div className="flex items-center justify-between gap-3 border-t border-line px-3 pt-3">
-                <BackendStatus />
-                <NavLink to="/report" className="btn-primary h-10 min-h-10 px-4" onClick={() => setOpen(false)}>
-                  Report damage
-                </NavLink>
-              </div>
-            </nav>
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              key="mobile-nav"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.26, ease: EASE }}
+              className="overflow-hidden border-t border-line bg-surface lg:hidden"
+            >
+              <nav className="mx-auto max-w-6xl space-y-1 px-4 py-3 sm:px-6" aria-label="Mobile navigation">
+                {links.map((l) => (
+                  <NavLink
+                    key={l.to}
+                    to={l.to}
+                    end={l.to === "/"}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
+                        isActive ? "bg-brand-50 text-brand-800" : "text-ink-soft hover:bg-surface-muted"
+                      }`
+                    }
+                  >
+                    {l.label}
+                    <ArrowRight size={15} className="text-muted" aria-hidden />
+                  </NavLink>
+                ))}
+                <div className="flex items-center justify-between gap-3 border-t border-line px-3 pt-3">
+                  <BackendStatus />
+                  <NavLink to="/report" className="btn-primary h-10 min-h-10 px-4" onClick={() => setOpen(false)}>
+                    Report damage
+                  </NavLink>
+                </div>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <Outlet />
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EASE }}
+        >
+          {outlet}
+        </motion.div>
       </main>
 
       <footer className="mt-12 border-t border-line bg-surface">
@@ -127,23 +167,23 @@ export default function Layout() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink">Use</p>
                 <ul className="mt-3 space-y-2">
-                  <li><NavLink to="/report" className="text-muted hover:text-ink">Report damage</NavLink></li>
-                  <li><NavLink to="/map" className="text-muted hover:text-ink">Hazard map</NavLink></li>
-                  <li><NavLink to="/detect" className="text-muted hover:text-ink">AI detection</NavLink></li>
-                  <li><NavLink to="/my-reports" className="text-muted hover:text-ink">My reports</NavLink></li>
+                  <li><NavLink to="/report" className={footerLink}>Report damage</NavLink></li>
+                  <li><NavLink to="/map" className={footerLink}>Hazard map</NavLink></li>
+                  <li><NavLink to="/detect" className={footerLink}>AI detection</NavLink></li>
+                  <li><NavLink to="/my-reports" className={footerLink}>My reports</NavLink></li>
                 </ul>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink">Project</p>
                 <ul className="mt-3 space-y-2">
-                  <li><NavLink to="/about" className="text-muted hover:text-ink">About &amp; methodology</NavLink></li>
-                  <li><NavLink to="/about" className="text-muted hover:text-ink">Privacy</NavLink></li>
+                  <li><NavLink to="/about" className={footerLink}>About &amp; methodology</NavLink></li>
+                  <li><NavLink to="/about" className={footerLink}>Privacy</NavLink></li>
                   <li>
                     <a
                       href="https://github.com/Hamidali936/raastaai"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-muted hover:text-ink"
+                      className={`${footerLink} gap-1.5`}
                     >
                       <Github size={14} aria-hidden /> Source code
                     </a>

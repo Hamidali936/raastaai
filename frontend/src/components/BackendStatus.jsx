@@ -23,7 +23,10 @@ export default function BackendStatus() {
   if (!online)
     return (
       <span className="badge bg-amber-50 text-amber-800" title="This device has no internet connection">
-        <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+        <span className="relative flex size-2" aria-hidden>
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-400 opacity-75" />
+          <span className="relative inline-flex size-2 rounded-full bg-amber-500" />
+        </span>
         Offline
       </span>
     );
@@ -49,7 +52,10 @@ export default function BackendStatus() {
       className="badge bg-brand-50 text-brand-800"
       title={`Server online · Detection: ${MODE_LABEL[state.data.detection_mode] || "unknown"}`}
     >
-      <span className="size-1.5 rounded-full bg-brand-600" aria-hidden />
+      <span className="relative flex size-2" aria-hidden>
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-75" />
+        <span className="relative inline-flex size-2 rounded-full bg-brand-600" />
+      </span>
       Online · AI {MODE_LABEL[state.data.detection_mode] || "unknown"}
     </span>
   );

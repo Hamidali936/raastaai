@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Camera,
@@ -17,6 +18,7 @@ import {
   WifiOff,
   Wrench,
 } from "lucide-react";
+import { EASE, Reveal, Stagger, StaggerItem } from "../components/motion";
 
 const steps = [
   {
@@ -89,18 +91,43 @@ const trust = [
   { icon: ShieldCheck, label: "Honest by design" },
 ];
 
+const factors = [
+  ["Severity", "92%"],
+  ["Exposure", "78%"],
+  ["Recency", "64%"],
+];
+
+function IconTile({ Icon, size = 19 }) {
+  return (
+    <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3">
+      <Icon size={size} aria-hidden />
+    </span>
+  );
+}
+
 export default function Home() {
   return (
     <div className="space-y-12 sm:space-y-16">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-line bg-surface">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -right-24 -top-28 size-80 rounded-full bg-brand-100/70 blur-3xl" />
-          <div className="absolute -bottom-32 -left-24 size-80 rounded-full bg-sky-100/60 blur-3xl" />
+          <motion.div
+            className="absolute -right-24 -top-28 size-80 rounded-full bg-brand-100/70 blur-3xl"
+            animate={{ scale: [1, 1.12, 1], opacity: [0.7, 0.9, 0.7] }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute -bottom-32 -left-24 size-80 rounded-full bg-sky-100/60 blur-3xl"
+            animate={{ scale: [1.08, 1, 1.08], opacity: [0.5, 0.75, 0.5] }}
+            transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+          />
         </div>
 
-        <div className="relative grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:p-12">
-          <div>
+        <Stagger
+          className="relative grid grid-cols-1 gap-10 p-6 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:p-12"
+          amount={0.15}
+        >
+          <StaggerItem>
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
               <Sparkles size={13} aria-hidden />
               Jugaad 2.0 · offline-first road safety
@@ -116,12 +143,12 @@ export default function Home() {
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link to="/report" className="btn-primary h-11 min-h-11 px-5">
+              <Link to="/report" className="btn-primary group h-11 min-h-11 px-5">
                 Report road damage
-                <ArrowRight size={16} aria-hidden />
+                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <Link to="/map" className="btn-outline h-11 min-h-11 px-5">
-                <Map size={16} aria-hidden />
+              <Link to="/map" className="btn-outline group h-11 min-h-11 px-5">
+                <Map size={16} className="transition-transform duration-200 group-hover:-rotate-6" aria-hidden />
                 View hazard map
               </Link>
             </div>
@@ -137,130 +164,145 @@ export default function Home() {
                 <Check size={15} className="text-brand-600" aria-hidden /> Free &amp; open source
               </li>
             </ul>
-          </div>
+          </StaggerItem>
 
           {/* Illustrative report preview */}
-          <div className="relative mx-auto w-full max-w-sm" aria-label="Example of a road damage report">
-            <div className="rounded-2xl border border-line bg-surface p-4 shadow-popover">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-ink">New report</p>
-                <span className="badge bg-amber-50 text-amber-800">
-                  <CloudOff size={12} aria-hidden /> Saved offline
-                </span>
-              </div>
+          <StaggerItem>
+            <motion.div
+              className="relative mx-auto w-full max-w-sm"
+              aria-label="Example of a road damage report"
+              initial={{ rotate: -1.5 }}
+              whileHover={{ rotate: 0, y: -3 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            >
+              <div className="rounded-2xl border border-line bg-surface p-4 shadow-popover">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-ink">New report</p>
+                  <span className="badge bg-amber-50 text-amber-800">
+                    <CloudOff size={12} aria-hidden /> Saved offline
+                  </span>
+                </div>
 
-              <div className="mt-3 grid h-36 place-items-center rounded-xl border-2 border-dashed border-line-strong bg-surface-muted">
-                <div className="text-center">
-                  <ImagePlus className="mx-auto text-slate-400" size={26} aria-hidden />
-                  <p className="mt-2 text-xs font-medium text-muted">Pothole photo added</p>
+                <div className="mt-3 grid h-36 place-items-center rounded-xl border-2 border-dashed border-line-strong bg-surface-muted">
+                  <div className="text-center">
+                    <motion.div
+                      animate={{ y: [0, -4, 0] }}
+                      transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      <ImagePlus className="mx-auto text-slate-400" size={26} aria-hidden />
+                    </motion.div>
+                    <p className="mt-2 text-xs font-medium text-muted">Pothole photo added</p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="badge bg-slate-100 text-ink-soft">D40 · Pothole</span>
+                  <span className="badge bg-red-50 text-red-700">
+                    <span className="size-1.5 rounded-full bg-red-600" aria-hidden /> Critical · 87
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2 border-t border-line pt-3 text-xs text-muted">
+                  <p className="flex items-center gap-2">
+                    <MapPin size={14} className="text-brand-600" aria-hidden />
+                    Main bazaar road, near the school gate
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <WifiOff size={14} className="text-amber-600" aria-hidden />
+                    Stored on device · uploads when online
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="badge bg-slate-100 text-ink-soft">D40 · Pothole</span>
-                <span className="badge bg-red-50 text-red-700">
-                  <span className="size-1.5 rounded-full bg-red-600" aria-hidden /> Critical · 87
-                </span>
-              </div>
-
-              <div className="mt-3 space-y-2 border-t border-line pt-3 text-xs text-muted">
-                <p className="flex items-center gap-2">
-                  <MapPin size={14} className="text-brand-600" aria-hidden />
-                  Main bazaar road, near the school gate
-                </p>
-                <p className="flex items-center gap-2">
-                  <WifiOff size={14} className="text-amber-600" aria-hidden />
-                  Stored on device · uploads when online
-                </p>
-              </div>
-            </div>
-
-            <div className="absolute -bottom-4 -left-3 hidden w-44 rounded-xl border border-line bg-surface p-3 shadow-popover sm:block">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Why this priority</p>
-              <div className="mt-2 space-y-1.5">
-                {[
-                  ["Severity", "92%"],
-                  ["Exposure", "78%"],
-                  ["Recency", "64%"],
-                ].map(([label, width]) => (
-                  <div key={label}>
-                    <div className="flex justify-between text-[10px] text-muted">
-                      <span>{label}</span>
+              <motion.div
+                className="absolute -bottom-4 -left-3 hidden w-44 rounded-xl border border-line bg-surface p-3 shadow-popover sm:block"
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">Why this priority</p>
+                <div className="mt-2 space-y-1.5">
+                  {factors.map(([label, width], i) => (
+                    <div key={label}>
+                      <div className="flex justify-between text-[10px] text-muted">
+                        <span>{label}</span>
+                      </div>
+                      <div className="mt-0.5 h-1.5 rounded-full bg-slate-100">
+                        <motion.div
+                          className="h-1.5 rounded-full bg-brand-500"
+                          initial={{ width: 0 }}
+                          whileInView={{ width }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.9, delay: 0.5 + i * 0.15, ease: EASE }}
+                        />
+                      </div>
                     </div>
-                    <div className="mt-0.5 h-1.5 rounded-full bg-slate-100">
-                      <div className="h-1.5 rounded-full bg-brand-500" style={{ width }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <p className="mt-6 text-center text-[10px] uppercase tracking-wider text-muted/70 sm:mt-5">
-              Illustrative report
-            </p>
-          </div>
-        </div>
+                  ))}
+                </div>
+              </motion.div>
+              <p className="mt-6 text-center text-[10px] uppercase tracking-wider text-muted/70 sm:mt-5">
+                Illustrative report
+              </p>
+            </motion.div>
+          </StaggerItem>
+        </Stagger>
       </section>
 
       {/* Trust strip */}
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+      <Stagger className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4" amount={0.3}>
         {trust.map(({ icon: Icon, label }) => (
-          <div key={label} className="flex items-center gap-3 bg-surface px-4 py-4 sm:px-5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
+          <StaggerItem key={label} className="group flex items-center gap-3 bg-surface px-4 py-4 sm:px-5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-transform duration-200 group-hover:scale-110">
               <Icon size={17} aria-hidden />
             </span>
             <span className="text-sm font-medium text-ink-soft">{label}</span>
-          </div>
+          </StaggerItem>
         ))}
-      </section>
+      </Stagger>
 
       {/* How it works */}
       <section>
-        <div className="max-w-2xl">
+        <Reveal className="max-w-2xl">
           <p className="eyebrow">How it works</p>
           <h2 className="section-title mt-2">From a smartphone photo to a safer road</h2>
           <p className="prose-lede mt-2">
             Four steps connect citizens, AI analysis, and maintenance teams — with offline support built in
             at every stage.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-6 grid grid-cols-1 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+        <Stagger className="mt-6 grid grid-cols-1 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, text }, i) => (
-            <div key={title} className="p-5 sm:p-6">
+            <StaggerItem key={title} className="group p-5 sm:p-6">
               <div className="flex items-center justify-between">
-                <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                  <Icon size={19} aria-hidden />
-                </span>
+                <IconTile Icon={Icon} />
                 <span className="text-xs font-semibold tabular-nums text-muted/60">0{i + 1}</span>
               </div>
               <h3 className="mt-4 text-sm font-semibold text-ink">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
       {/* Benefits */}
       <section>
-        <div className="max-w-2xl">
+        <Reveal className="max-w-2xl">
           <p className="eyebrow">Why it matters</p>
           <h2 className="section-title mt-2">Built for the people who use the road every day</h2>
-        </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        </Reveal>
+        <Stagger className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           {benefits.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card">
-              <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                <Icon size={19} aria-hidden />
-              </span>
+            <StaggerItem key={title} className="card group transition-colors duration-200 hover:border-brand-200">
+              <IconTile Icon={Icon} />
               <h3 className="mt-4 text-sm font-semibold text-ink">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
       {/* Jugaad constraints */}
-      <section className="overflow-hidden rounded-3xl bg-navy-900 p-6 text-white sm:p-10">
+      <Reveal className="overflow-hidden rounded-3xl bg-navy-900 p-6 text-white sm:p-10">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-200">Jugaad 2.0</p>
           <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -271,21 +313,21 @@ export default function Home() {
             devices into tools for safer roads.
           </p>
         </div>
-        <div className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="mt-7 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {constraints.map(({ icon: Icon, title, text }) => (
-            <div key={title}>
-              <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-brand-200">
+            <StaggerItem key={title} className="group">
+              <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-brand-200 transition-transform duration-200 group-hover:scale-110">
                 <Icon size={18} aria-hidden />
               </span>
               <h3 className="mt-3 text-sm font-semibold text-white">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-slate-300">{text}</p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
-      </section>
+        </Stagger>
+      </Reveal>
 
       {/* Final CTA */}
-      <section className="rounded-3xl border border-brand-100 bg-brand-50 p-6 sm:p-10">
+      <Reveal className="rounded-3xl border border-brand-100 bg-brand-50 p-6 sm:p-10">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-brand-900 sm:text-2xl">
@@ -296,15 +338,15 @@ export default function Home() {
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Link to="/report" className="btn-primary h-11 min-h-11 px-5">
-              <Camera size={16} aria-hidden /> Report damage
+            <Link to="/report" className="btn-primary group h-11 min-h-11 px-5">
+              <Camera size={16} className="transition-transform duration-200 group-hover:-rotate-6" aria-hidden /> Report damage
             </Link>
             <Link to="/detect" className="btn-outline h-11 min-h-11 border-brand-200 bg-white px-5">
               Try AI detection
             </Link>
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

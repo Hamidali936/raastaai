@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, CloudOff, FileText, Loader2, RefreshCw, TriangleAlert, Trash2, Wifi } from "lucide-react";
 import { PriorityBadge, StatusPill } from "../components/Badges";
+import { CountUp, EASE, Reveal, Stagger, StaggerItem } from "../components/motion";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import useReportQueue from "../hooks/useReportQueue";
 import { refreshServerStatuses, removeReport, retryReport, syncAll } from "../offline/queue";
@@ -26,7 +28,7 @@ export default function MyReportsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <Reveal className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">On this device</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">My reports</h1>
@@ -34,24 +36,24 @@ export default function MyReportsPage() {
             Reports submitted from this device and their sync status. They stay here until the server confirms receipt.
           </p>
         </div>
-        <button className="btn-outline" disabled={!online || !waiting} onClick={syncAll}>
-          <RefreshCw size={16} aria-hidden /> Sync now{waiting ? ` (${waiting})` : ""}
+        <button className="btn-outline group" disabled={!online || !waiting} onClick={syncAll}>
+          <RefreshCw size={16} className="transition-transform duration-300 group-hover:rotate-180" aria-hidden /> Sync now{waiting ? ` (${waiting})` : ""}
         </button>
-      </div>
+      </Reveal>
 
       {reports.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3" amount={0.3}>
           {[
             { label: "Total on device", value: reports.length, tone: "text-ink" },
             { label: "Waiting to upload", value: waiting, tone: "text-amber-600" },
             { label: "Synchronized", value: synced, tone: "text-emerald-600" },
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl border border-line bg-surface px-4 py-3">
+            <StaggerItem key={s.label} className="rounded-2xl border border-line bg-surface px-4 py-3">
               <p className="text-xs font-medium uppercase tracking-wide text-muted">{s.label}</p>
-              <p className={`mt-1 text-2xl font-semibold tabular-nums ${s.tone}`}>{s.value}</p>
-            </div>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums ${s.tone}`}><CountUp value={s.value} /></p>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       )}
 
       {!online && waiting > 0 && (
@@ -81,10 +83,19 @@ export default function MyReportsPage() {
       )}
 
       <ul className="space-y-3">
+        <AnimatePresence initial={false}>
         {reports.map((r) => {
           const s = SYNC[r.status] || SYNC.pending;
           return (
-            <li key={r.clientReportId} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <motion.li
+              key={r.clientReportId}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="rounded-2xl border border-line bg-surface p-4 transition-colors duration-200 hover:border-brand-200 sm:p-5"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{categoryLabel(r.category)}{r.landmark ? ` · ${r.landmark}` : ""}</p>
@@ -143,9 +154,10 @@ export default function MyReportsPage() {
                   <Wifi size={12} aria-hidden /> The server already has this report; removing only clears local history.
                 </p>
               )}
-            </li>
+            </motion.li>
           );
         })}
+        </AnimatePresence>
       </ul>
     </div>
   );

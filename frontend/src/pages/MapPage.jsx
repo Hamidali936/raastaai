@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, MapPin, SlidersHorizontal } from "lucide-react";
 import { PriorityBadge, SampleTag, StatusPill } from "../components/Badges";
+import { EASE, Reveal } from "../components/motion";
 import { getHazards } from "../services/api";
 import { CATEGORIES, PRIORITY_COLORS, fmtDate } from "../services/constants";
 import { hazardIcon } from "../services/mapIcons";
@@ -35,7 +37,7 @@ export default function MapPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <Reveal className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Live picture</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Hazard map</h1>
@@ -43,9 +45,9 @@ export default function MapPage() {
             Reported hazards on OpenStreetMap. Marker colour shows priority (green = resolved); shape and letter show the damage category.
           </p>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
+      <Reveal className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
             <SlidersHorizontal size={15} className="text-muted" aria-hidden /> Filters
@@ -73,7 +75,7 @@ export default function MapPage() {
             {items.length} hazard{items.length === 1 ? "" : "s"}
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {error && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">{error}</p>}
       {hasSample && (
@@ -83,7 +85,7 @@ export default function MapPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <Reveal className="overflow-hidden rounded-2xl border border-line bg-surface">
           <MapContainer center={[30.3753, 69.3451]} zoom={5} style={{ height: 520 }} className="z-0">
             <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
             <FitBounds items={items} />
@@ -106,51 +108,65 @@ export default function MapPage() {
               <i className="inline-block size-3 rounded-full bg-resolved" aria-hidden /> Resolved
             </span>
           </div>
-        </div>
+        </Reveal>
 
         <aside className="self-start rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24" aria-live="polite">
-          {!selected ? (
-            <div className="text-center">
-              <span className="mx-auto grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700">
-                <MapPin size={20} aria-hidden />
-              </span>
-              <h2 className="mt-3 text-sm font-semibold text-ink">Select a marker</h2>
-              <p className="mt-1.5 text-sm leading-6 text-muted">
-                Tap any marker to read the incident details, priority score and review status.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-lg font-semibold tracking-tight text-ink">{selected.category_label}</h2>
-                {selected.is_demo && <SampleTag />}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <PriorityBadge level={selected.priority_level} score={selected.priority_score} />
-                <StatusPill verification={selected.verification_status} maintenance={selected.maintenance_status} />
-              </div>
-              <dl className="space-y-2 border-t border-line pt-3">
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">Location</dt>
-                  <dd className="mt-0.5 text-ink-soft">
-                    {selected.landmark || `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`}
-                  </dd>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={selected ? `incident-${selected.id}` : "empty"}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: EASE }}
+            >
+              {!selected ? (
+                <div className="text-center">
+                  <motion.span
+                    className="mx-auto grid size-11 place-items-center rounded-full bg-brand-50 text-brand-700"
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <MapPin size={20} aria-hidden />
+                  </motion.span>
+                  <h2 className="mt-3 text-sm font-semibold text-ink">Select a marker</h2>
+                  <p className="mt-1.5 text-sm leading-6 text-muted">
+                    Tap any marker to read the incident details, priority score and review status.
+                  </p>
                 </div>
-                {selected.description && (
-                  <div>
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted">Description</dt>
-                    <dd className="mt-0.5 leading-6 text-ink-soft">{selected.description}</dd>
+              ) : (
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-lg font-semibold tracking-tight text-ink">{selected.category_label}</h2>
+                    {selected.is_demo && <SampleTag />}
                   </div>
-                )}
-              </dl>
-              <p className="border-t border-line pt-3 text-xs leading-5 text-muted">
-                Incident #{selected.id} · Reported {fmtDate(selected.created_at)}
-              </p>
-              <p className="text-xs leading-5 text-muted">
-                Verification: {selected.verification_status}. Unverified reports have not been reviewed by an administrator.
-              </p>
-            </div>
-          )}
+                  <div className="flex flex-wrap gap-2">
+                    <PriorityBadge level={selected.priority_level} score={selected.priority_score} />
+                    <StatusPill verification={selected.verification_status} maintenance={selected.maintenance_status} />
+                  </div>
+                  <dl className="space-y-2 border-t border-line pt-3">
+                    <div>
+                      <dt className="text-xs font-medium uppercase tracking-wide text-muted">Location</dt>
+                      <dd className="mt-0.5 text-ink-soft">
+                        {selected.landmark || `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`}
+                      </dd>
+                    </div>
+                    {selected.description && (
+                      <div>
+                        <dt className="text-xs font-medium uppercase tracking-wide text-muted">Description</dt>
+                        <dd className="mt-0.5 leading-6 text-ink-soft">{selected.description}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <p className="border-t border-line pt-3 text-xs leading-5 text-muted">
+                    Incident #{selected.id} · Reported {fmtDate(selected.created_at)}
+                  </p>
+                  <p className="text-xs leading-5 text-muted">
+                    Verification: {selected.verification_status}. Unverified reports have not been reviewed by an administrator.
+                  </p>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </aside>
       </div>
     </div>
